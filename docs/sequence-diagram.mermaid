@@ -1,0 +1,69 @@
+sequenceDiagram
+    autonumber
+    actor User as 用户
+    participant RB as Ribbon(Connect)
+    participant MF as MainForm
+    participant KP as KnowledgePage
+    participant CP as ChatPage
+    participant EM as EngineManager
+    participant WC as WeknoraClient
+    participant IS as IngestService
+    participant ENG as WeKnora 引擎
+    participant SN as SourceNavigator
+
+    Note over User,ENG: 1 启动引擎
+    User->>KP: 点击「启动引擎」
+    KP->>MF: StartEngine()
+    MF->>EM: Start()
+    EM->>EM: PathResolver 校验引擎路径
+    EM->>ENG: Process.Start(WeKnora-lite.exe, env OPENAI_* / OLLAMA_*)
+    MF->>EM: WaitHealthy(60)（后台线程）
+    EM-->>ENG: POST /api/v1/auth/login 轮询
+    EM-->>MF: ok=true
+    MF->>MF: Invoke -> 徽标转绿「引擎已就绪」
+
+    Note over User,ENG: 2 一键索引（带进度、可取消）
+    User->>MF: Ribbon「一键索引」或知识库页「一键索引」
+    MF->>MF: NavTo("kb")
+    MF->>WC: Login() + EnsureKnowledgeBase()
+    WC-->>MF: kbId
+    MF->>IS: IngestDirectory(dir, kbId, onProgress, cancel)
+    IS->>IS: 阶段0 扫描 Directory.GetFiles
+    IS-->>MF: onProgress(Stage0 扫描) [Invoke 更新文案+进度条]
+    loop 每个文件
+        IS->>ENG: POST /knowledge-bases/:id/knowledge/file (multipart)
+        IS-->>MF: onProgress(Stage1 映射 0~90%) [Invoke]
+    end
+    IS-->>MF: onProgress(Stage2 生成索引 90~100%) [Invoke]
+    IS-->>MF: IngestResult(Ok/Total/Failures/Seconds)
+    MF->>MF: 状态文案「索引完成：新增 a 篇…」+ Toast + StateStore 记时间
+
+    Note over User,ENG: 3 提问 -> 解析答案与来源
+    User->>CP: 输入问题 + 发送
+    CP->>MF: OnSend(query)
+    MF->>CP: 追加用户气泡 + AI 加载气泡
+    MF->>WC: ChatStream(sessionId, query, kbId, onFrame, cancel)
+    WC->>ENG: POST /api/v1/knowledge-chat/:session_id
+    ENG-->>WC: SSE: response_type=references (knowledge_references[])
+    WC-->>MF: onFrame(references) [缓存来源]
+    loop answer 增量
+        ENG-->>WC: SSE: response_type=answer (content)
+        WC-->>MF: onFrame(answer) [Invoke 追加文本]
+    end
+    ENG-->>WC: SSE: response_type=answer (done=true) / complete
+    WC-->>MF: ChatAnswer(Text, Sources)
+    MF->>CP: 渲染 AI 气泡正文 + 来源 chip
+    MF->>SN: SourceResolver.Resolve(ref) -> SourceInfo
+
+    Note over User,ENG: 4 点击来源
+    User->>CP: 点击来源 chip / 查看原文
+    CP->>MF: OnSourceClick(sourceInfo)
+    MF->>SN: Navigate(info)
+    alt 本期 P0（无页面 GUID / 跨进程）
+        SN-->>MF: false
+        MF->>MF: Toast「来源：《标题》（笔记本：X）· 请在 OneNote 中打开」
+    else P1（命名管道桥）
+        SN->>RB: 命名管道发送 navigate 指令
+        RB->>ENG: COM Application.GetHierarchy -> NavigateTo(pageId)
+        SN-->>MF: true
+    end

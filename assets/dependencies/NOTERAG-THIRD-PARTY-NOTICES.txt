@@ -1,0 +1,28 @@
+NoteRAG Third-Party Open Source & Redistributable Notices
+=========================================================
+
+NoteRAG includes or interoperates with the following third-party software components.
+Full license texts are provided alongside this file in the `licenses\` directory.
+
+1. WeKnora (Local RAG Engine)
+   - License: MIT License
+   - Full notices & sub-component licenses: `licenses\LICENSE`, `licenses\THIRD_PARTY_NOTICES.md`, `licenses\licenses\`
+
+2. llama.cpp (Local CPU Embedding Runtime)
+   - License: MIT License
+   - License text: `licenses\llama.cpp-MIT-LICENSE.txt`
+
+3. BAAI/bge-base-zh-v1.5 (Bundled Offline Chinese Embedding Model, GGUF quantized)
+   - License: MIT License
+   - Source: Beijing Academy of Artificial Intelligence (BAAI)
+
+4. Microsoft Edge WebView2 SDK (Microsoft.Web.WebView2.Core.dll, Microsoft.Web.WebView2.WinForms.dll, WebView2Loader.dll)
+   - License: Microsoft WebView2 SDK Redistributable License
+   - License text: `licenses\LICENSE-WebView2.txt`
+
+5. Microsoft OneNote COM Interop
+   - NoteRAG defines its own clean-room COM interface declarations (`OneNoteInterop.cs`) targeting the publicly documented OneNote 2013 COM API GUIDs.
+   - NoteRAG does NOT redistribute `Microsoft.Office.Interop.OneNote.dll`.
+
+6. Inno Setup (Windows Installer Runtime)
+   - License: Inno Setup License (Jordan Russell / Martijn Laan)

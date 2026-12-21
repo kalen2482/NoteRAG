@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="设置">
+  <!-- 与 noterag/NoteRAG.App/Ui/Icons.cs 的 DrawSettings 路径逐条对应（24x24 设计空间，1.7 描边） -->
+  <g fill="none" stroke="#7719AA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3.4"/>
+    <path d="M12 2.5V5.1M12 18.9V21.5M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9"/>
+  </g>
+</svg>

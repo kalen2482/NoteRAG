@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoteRAG 界面原型 v0.4</title>
+<style>
+  :root{
+    --nr-primary:#7719AA;
+    --nr-primary-hv:#5E1387;
+    --nr-primary-soft:#F4EBFA;
+    --nr-bg:#F7F7F9;
+    --nr-surface:#FFFFFF;
+    --nr-line:#ECECF1;
+    --nr-line2:#DCDCE4;
+    --nr-text:#26262B;
+    --nr-text2:#55555F;
+    --nr-text3:#9A9AA4;
+    --nr-ok:#107C10;
+    --nr-ok-soft:#E7F4E7;
+    --nr-ok-line:#B7E0B7;
+    --nr-warn:#B45309;
+    --nr-warn-soft:#FFF4E5;
+    --nr-danger:#C42B1C;
+    --r:8px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:0 0 56px;background:#EFEFF3;color:var(--nr-text);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:14px;
+  }
+  .pg-head{max-width:1000px;margin:0 auto;padding:26px 24px 0}
+  .pg-head h1{margin:0;font-size:20px;font-weight:500}
+  .pg-head h1 b{color:var(--nr-primary);font-weight:500}
+  .pg-head .sub{margin:6px 0 0;font-size:13px;color:var(--nr-text2)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .chips span{font-size:11.5px;color:var(--nr-primary);background:var(--nr-primary-soft);
+    border:.5px solid #DCC2EE;border-radius:999px;padding:3px 11px}
+  .stage{max-width:1000px;margin:0 auto;padding:18px 24px 0}
+  .seg{display:inline-flex;background:#E2E2E8;border-radius:var(--r);padding:3px;margin-bottom:16px}
+  .seg button{border:0;background:transparent;padding:7px 18px;border-radius:6px;font-size:13px;
+    font-family:inherit;color:var(--nr-text2);cursor:pointer}
+  .seg button.active{background:#fff;color:var(--nr-text);box-shadow:0 1px 2px rgba(20,20,40,.10)}
+  .screen{display:none}
+  .screen.active{display:block}
+
+  .win{background:#fff;border:1px solid #D9D9E0;border-radius:10px;overflow:hidden;
+    box-shadow:0 12px 32px rgba(20,20,40,.10)}
+  .win-title{height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--nr-line)}
+  .win-title .t{font-size:13px;color:var(--nr-text2)}
+  .win-btns{margin-left:auto;display:flex;gap:16px;color:var(--nr-text3);font-size:13px;line-height:1}
+
+  .rtabs{display:flex;gap:2px;padding:0 10px;background:var(--nr-bg);border-bottom:1px solid var(--nr-line)}
+  .rtabs span{padding:8px 12px;font-size:13px;color:var(--nr-text2);border-bottom:2px solid transparent}
+  .rtabs span.on{color:var(--nr-primary);border-bottom-color:var(--nr-primary);font-weight:500}
+  .ribbon{display:flex;align-items:stretch;padding:12px 14px 6px;border-bottom:1px solid var(--nr-line)}
+  .rgroup{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 14px}
+  .rgroup .items{display:flex;gap:6px}
+  .rbtn{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;padding:8px 4px;
+    border:0;background:transparent;border-radius:6px;cursor:pointer;font-size:12px;
+    font-family:inherit;color:var(--nr-text)}
+  .rbtn:hover{background:var(--nr-primary-soft)}
+  .rbtn .ico{width:30px;height:30px;border-radius:7px;background:var(--nr-primary);color:#fff;
+    display:flex;align-items:center;justify-content:center}
+  .rbtn .ico svg{width:17px;height:17px}
+  .rgroup .glabel{font-size:11px;color:var(--nr-text3)}
+  .rsep{width:1px;background:var(--nr-line);margin:2px 8px}
+  .note-area{height:268px;padding:30px 44px}
+  .note-area .ph{height:11px;background:#F1F1F5;border-radius:6px;margin-bottom:15px}
+
+  .app{width:900px;max-width:100%;height:620px;background:#fff;border:1px solid #D9D9E0;border-radius:10px;
+    overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 32px rgba(20,20,40,.10)}
+  .app-title{height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;
+    border-bottom:1px solid var(--nr-line);flex-shrink:0}
+  .brand{font-size:14px;font-weight:500;letter-spacing:.2px}
+  .brand i{font-style:normal;color:var(--nr-primary)}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:3px 11px;
+    border-radius:999px;margin-left:auto}
+  .pill i{width:6px;height:6px;border-radius:50%;display:block}
+  .pill.ok{background:var(--nr-ok-soft);color:var(--nr-ok);border:.5px solid var(--nr-ok-line)}
+  .pill.ok i{background:var(--nr-ok)}
+  .pill.off{background:#FCEBEB;color:var(--nr-danger);border:.5px solid #F0BFBF}
+  .pill.off i{background:var(--nr-danger)}
+  .app-title .win-btns{gap:14px}
+
+  .app-body{flex:1;display:flex;min-height:0}
+  .nav{width:170px;flex-shrink:0;background:var(--nr-bg);border-right:1px solid var(--nr-line);
+    padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;background:transparent;
+    border-radius:7px;font-size:13px;font-family:inherit;color:var(--nr-text2);cursor:pointer;
+    width:100%;text-align:left}
+  .nav-item svg{width:16px;height:16px;flex-shrink:0}
+  .nav-item:hover{background:#EDEDF2}
+  .nav-item.on{background:var(--nr-primary-soft);color:var(--nr-primary);font-weight:500}
+  .nav-foot{margin-top:auto;padding:8px 12px;font-size:11px;color:var(--nr-text3);line-height:1.6}
+
+  .content{flex:1;display:flex;flex-direction:column;min-width:0}
+  .page{display:none;flex:1;min-height:0;flex-direction:column}
+  .page.on{display:flex}
+
+  .chat{flex:1;overflow-y:auto;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+  .msg{max-width:80%;font-size:13px;line-height:1.7}
+  .msg.me{align-self:flex-end;background:var(--nr-primary-soft);color:#4A0F6B;padding:10px 14px;
+    border-radius:12px 12px 3px 12px}
+  .msg.ai{align-self:flex-start;background:var(--nr-bg);padding:13px 17px;border-radius:12px 12px 12px 3px}
+  .msg.ai p{margin:0}
+  .msg.ai ol{margin:9px 0 0;padding-left:19px}
+  .msg.ai li{margin:5px 0}
+  .sources{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;padding-top:11px;
+    border-top:1px dashed var(--nr-line2)}
+  .sources .lb{font-size:11px;color:var(--nr-text3)}
+  .chip{font-size:11px;padding:3px 10px;border-radius:999px;background:var(--nr-ok-soft);
+    color:var(--nr-ok);border:.5px solid var(--nr-ok-line);cursor:pointer;font-family:inherit}
+  .chip.link{background:var(--nr-primary-soft);color:var(--nr-primary);border-color:#DCC2EE}
+  .dots{display:inline-flex;gap:4px;align-items:center;height:18px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#C4C4CE;animation:bnc 1s infinite}
+  .dots i:nth-child(2){animation-delay:.15s}
+  .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes bnc{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  .empty{margin:auto;text-align:center;padding:0 30px;max-width:520px}
+  .empty .eico{width:52px;height:52px;border-radius:14px;background:var(--nr-primary-soft);
+    color:var(--nr-primary);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+  .empty .eico svg{width:26px;height:26px}
+  .empty h2{margin:0 0 8px;font-size:16px;font-weight:500}
+  .empty p{margin:0 0 20px;font-size:12.5px;color:var(--nr-text2);line-height:1.7}
+  .sug{display:flex;flex-direction:column;gap:8px}
+  .sug button{border:1px solid var(--nr-line2);background:#fff;border-radius:var(--r);padding:11px 14px;
+    font-size:12.5px;font-family:inherit;color:var(--nr-text2);cursor:pointer;text-align:left}
+  .sug button:hover{border-color:var(--nr-primary);color:var(--nr-primary);background:var(--nr-primary-soft)}
+
+  .composer{flex-shrink:0;border-top:1px solid var(--nr-line);padding:12px 16px;display:flex;gap:10px;
+    align-items:flex-end;background:#fff}
+  .composer textarea{flex:1;height:44px;resize:none;border:1px solid var(--nr-line2);border-radius:var(--r);
+    padding:12px 14px;font-size:13px;font-family:inherit;line-height:1.4;outline:none;color:var(--nr-text)}
+  .composer textarea:focus{border-color:var(--nr-primary);box-shadow:0 0 0 3px rgba(119,25,170,.10)}
+  .btn{border:0;border-radius:var(--r);font-size:13px;font-family:inherit;cursor:pointer;font-weight:500;
+    height:44px;padding:0 22px}
+  .btn.primary{background:var(--nr-primary);color:#fff}
+  .btn.primary:hover{background:var(--nr-primary-hv)}
+  .btn.primary:disabled{background:#C9AEDA;cursor:default}
+  .btn.ghost{background:#fff;border:1px solid var(--nr-line2);color:var(--nr-text);font-weight:400}
+  .btn.ghost:hover{background:var(--nr-bg)}
+  .btn.sm{height:34px;padding:0 16px;font-size:12.5px}
+
+  .kb{padding:20px 22px;overflow-y:auto;flex:1}
+  .card{background:#fff;border:1px solid var(--nr-line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+  .card h3{margin:0 0 14px;font-size:13px;font-weight:500}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .stat{background:var(--nr-bg);border-radius:var(--r);padding:12px 14px}
+  .stat .n{font-size:20px;font-weight:500;line-height:1.2}
+  .stat .l{font-size:12px;color:var(--nr-text2);margin-top:3px}
+  .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .row .grow{flex:1;min-width:200px}
+  .hint{font-size:12px;color:var(--nr-text2);line-height:1.6}
+  .prog{height:6px;background:var(--nr-line);border-radius:999px;overflow:hidden;margin:14px 0 9px}
+  .prog i{display:block;height:100%;width:0;background:var(--nr-primary);transition:width .22s ease}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-weight:400;color:var(--nr-text2);padding:8px 0;border-bottom:1px solid var(--nr-line)}
+  td{padding:10px 0;border-bottom:1px solid #F4F4F7}
+  tr:last-child td{border-bottom:0}
+  .badge{font-size:11px;padding:2px 9px;border-radius:999px}
+  .badge.ok{background:var(--nr-ok-soft);color:var(--nr-ok)}
+  .badge.up{background:var(--nr-warn-soft);color:var(--nr-warn)}
+
+  .setwrap{padding:20px 22px;overflow-y:auto;flex:1}
+  .form{max-width:560px}
+  .fgroup{margin-bottom:24px}
+  .fgroup>h3{margin:0 0 14px;font-size:13px;font-weight:500;padding-bottom:9px;border-bottom:1px solid var(--nr-line)}
+  .f{margin-bottom:15px}
+  .f label{display:block;font-size:12px;color:var(--nr-text2);margin-bottom:6px}
+  .f input,.f select{width:100%;height:36px;border:1px solid var(--nr-line2);border-radius:7px;padding:0 12px;
+    font-size:13px;font-family:inherit;outline:none;background:#fff;color:var(--nr-text)}
+  .f input:focus,.f select:focus{border-color:var(--nr-primary);box-shadow:0 0 0 3px rgba(119,25,170,.10)}
+  .f .tip{font-size:11px;color:var(--nr-text3);margin-top:6px;line-height:1.6}
+  .inline{display:flex;gap:8px}
+  .inline input{flex:1}
+  details.adv{border:1px solid var(--nr-line);border-radius:var(--r);padding:0 15px;margin-top:4px}
+  details.adv summary{cursor:pointer;font-size:12.5px;color:var(--nr-text2);padding:13px 0;list-style:none}
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary:after{content:"▾";float:right;color:var(--nr-text3)}
+  details.adv[open] summary{border-bottom:1px solid var(--nr-line);margin-bottom:15px}
+  details.adv[open] summary:after{content:"▴"}
+  .foot{flex-shrink:0;border-top:1px solid var(--nr-line);padding:12px 22px;display:flex;justify-content:flex-end;gap:10px}
+
+  .about{padding:24px 22px;overflow-y:auto;flex:1;font-size:13px;line-height:1.85;color:var(--nr-text2)}
+  .about h3{margin:0 0 6px;font-size:15px;font-weight:500;color:var(--nr-text)}
+  .about .ver{font-size:12px;color:var(--nr-text3);margin:0 0 20px}
+  .about ul{margin:8px 0 20px;padding-left:19px}
+  .about li{margin:4px 0}
+  .about code{background:var(--nr-bg);border:1px solid var(--nr-line);border-radius:4px;padding:1px 6px;
+    font-size:12px;font-family:Consolas,monospace;color:var(--nr-primary)}
+
+  #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(10px);
+    background:#26262B;color:#fff;font-size:13px;padding:11px 20px;border-radius:var(--r);
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:99}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header class="pg-head">
+  <h1><b>NoteRAG</b> 界面原型 v0.4</h1>
+  <p class="sub">OneNote 个人知识库插件 · 界面与功能按键重设计 · 可点击，请直接在上面操作评估</p>
+  <div class="chips">
+    <span>运维与使用分离</span>
+    <span>答案来源可点跳原文</span>
+    <span>索引进度可见</span>
+    <span>术语改大白话</span>
+    <span>引擎状态常驻可见</span>
+    <span>沿用 OneNote 紫品牌色</span>
+  </div>
+</header>
+
+<div class="stage">
+  <div class="seg" id="viewSeg">
+    <button data-screen="screen-ribbon" onclick="switchScreen('screen-ribbon')">OneNote 功能区</button>
+    <button class="active" data-screen="screen-app" onclick="switchScreen('screen-app');navTo('chat')">NoteRAG 主面板</button>
+  </div>
+
+  <div class="screen" id="screen-ribbon">
+    <div class="win">
+      <div class="win-title">
+        <span class="t">我的个人文档 - OneNote</span>
+        <div class="win-btns"><span>—</span><span>▢</span><span>✕</span></div>
+      </div>
+      <div class="rtabs">
+        <span>开始</span><span>插入</span><span>绘图</span><span>历史记录</span><span>审阅</span><span>视图</span>
+        <span class="on">NoteRAG</span>
+      </div>
+      <div class="ribbon">
+        <div class="rgroup">
+          <div class="items">
+            <button class="rbtn" onclick="switchScreen('screen-app');navTo('chat');toast('已打开 NoteRAG 主面板')">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18"/></svg></span>
+              打开面板
+            </button>
+            <button class="rbtn" onclick="goIndex()">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 0 1-14.6 5.9"/><path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9"/><path d="M18.1 2.6v3.5h-3.5"/><path d="M5.9 21.4v-3.5h3.5"/></svg></span>
+              一键索引
+            </button>
+            <button class="rbtn" onclick="switchScreen('screen-app');navTo('settings');toast('已打开设置')">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v2.6M12 18.9v2.6M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9"/></svg></span>
+              设置
+            </button>
+          </div>
+          <span class="glabel">NoteRAG 个人知识库</span>
+        </div>
+        <div class="rsep"></div>
+      </div>
+      <div class="note-area">
+        <div class="ph" style="width:46%"></div>
+        <div class="ph" style="width:88%"></div>
+        <div class="ph" style="width:78%"></div>
+        <div class="ph" style="width:84%"></div>
+        <div class="ph" style="width:62%"></div>
+        <div class="ph" style="width:80%"></div>
+        <div class="ph" style="width:40%"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen active" id="screen-app">
+    <div class="app">
+      <div class="app-title">
+        <span class="brand"><i>●</i> NoteRAG</span>
+        <span class="pill ok" id="enginePill"><i></i>引擎已就绪</span>
+        <div class="win-btns"><span>—</span><span>▢</span><span>✕</span></div>
+      </div>
+
+      <div class="app-body">
+        <div class="nav">
+          <button class="nav-item on" data-page="chat" onclick="navTo('chat')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.3-.6L4 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+            对话
+          </button>
+          <button class="nav-item" data-page="kb" onclick="navTo('kb')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg>
+            知识库
+          </button>
+          <button class="nav-item" data-page="settings" onclick="navTo('settings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v2.6M12 18.9v2.6M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M2.5 12h2.6M18.9 12h2.6M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9"/></svg>
+            设置
+          </button>
+          <button class="nav-item" data-page="about" onclick="navTo('about')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-5M12 8.2h.01"/></svg>
+            关于
+          </button>
+          <div class="nav-foot">v0.4.0<br>本地私有 · 数据不出本机</div>
+        </div>
+
+        <div class="content">
+
+          <div class="page on" id="page-chat">
+            <div class="chat" id="chatScroll">
+              <div class="empty" id="emptyState">
+                <div class="eico">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.3-.6L4 21l1.7-4.6A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+                </div>
+                <h2>问我关于你 OneNote 笔记的任何事</h2>
+                <p>你的 78 篇笔记已在本机建好索引。<br>内容不会离开这台电脑，答案都会标注来源笔记。</p>
+                <div class="sug">
+                  <button onclick="send('我半年前记过的 Docker 部署坑有哪些')">我半年前记过的 Docker 部署坑有哪些</button>
+                  <button onclick="send('A 客户和 B 客户的付款条款差异')">A 客户和 B 客户的付款条款差异</button>
+                  <button onclick="send('帮我把上次的会议纪要要点列出来')">帮我把上次的会议纪要要点列出来</button>
+                </div>
+              </div>
+            </div>
+            <div class="composer">
+              <textarea id="inputBox" placeholder="问点什么，Enter 发送 / Shift+Enter 换行"></textarea>
+              <button class="btn primary" onclick="send()">发送</button>
+            </div>
+          </div>
+
+          <div class="page" id="page-kb">
+            <div class="kb">
+              <div class="stats">
+                <div class="stat"><div class="n" id="statPages">78</div><div class="l">已索引页面</div></div>
+                <div class="stat"><div class="n">4</div><div class="l">笔记本</div></div>
+                <div class="stat"><div class="n">今天 14:52</div><div class="l">上次索引时间</div></div>
+              </div>
+
+              <div class="card">
+                <h3>引擎状态</h3>
+                <div class="row">
+                  <div class="grow">
+                    <div class="hint">本机内嵌引擎 · 端口 8080 · <span id="kbState">已就绪</span></div>
+                  </div>
+                  <button class="btn ghost sm" id="engineBtn" onclick="toggleEngine()">停止引擎</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>把你的 OneNote 笔记灌进知识库</h3>
+                <div class="hint" id="idxStatus">上次索引：新增 12 篇，更新 3 篇。新写的笔记可以随时再索引一次，只会处理有变化的。</div>
+                <div class="prog"><i id="idxBar"></i></div>
+                <div class="row" style="margin-top:14px">
+                  <button class="btn primary sm" id="idxBtn" onclick="startIndex()">一键索引</button>
+                  <button class="btn ghost sm" onclick="toast('已打开笔记文件夹：D:\\NoteRAG\\graph\\onenote_markdown')">打开笔记文件夹</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>已收录的笔记</h3>
+                <table>
+                  <tr><th>笔记本</th><th>页面数</th><th>状态</th><th>更新时间</th></tr>
+                  <tr><td>工作文档</td><td>41</td><td><span class="badge ok">已索引</span></td><td>今天 14:52</td></tr>
+                  <tr><td>我的个人文档</td><td>18</td><td><span class="badge ok">已索引</span></td><td>今天 14:52</td></tr>
+                  <tr><td>技术与学习资料</td><td>15</td><td><span class="badge up">有更新</span></td><td>今天 14:52</td></tr>
+                  <tr><td>快速笔记</td><td>4</td><td><span class="badge ok">已索引</span></td><td>今天 14:52</td></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="page" id="page-settings">
+            <div class="setwrap">
+              <div class="form">
+                <div class="fgroup">
+                  <h3>AI 模型</h3>
+                  <div class="f">
+                    <label>服务地址</label>
+                    <input id="setBase" value="https://api.deepseek.com/v1">
+                    <div class="tip">你用的模型服务商提供的地址，保持默认即可。</div>
+                  </div>
+                  <div class="f">
+                    <label>访问密钥</label>
+                    <div class="inline">
+                      <input id="setKey" type="password" value="" placeholder="sk-...">
+                      <button class="btn ghost sm" onclick="toggleKey(this)" style="height:36px">显示</button>
+                    </div>
+                    <div class="tip">只保存在这台电脑上，不会上传到任何地方。</div>
+                  </div>
+                  <div class="f">
+                    <label>使用哪个模型回答</label>
+                    <select id="setModel">
+                      <option>deepseek-chat（推荐，中文好）</option>
+                      <option>deepseek-reasoner（更擅长推理）</option>
+                      <option>gpt-4o</option>
+                    </select>
+                  </div>
+                  <button class="btn ghost sm" onclick="toast('连接成功，deepseek-chat 可用')">测试连接</button>
+                </div>
+
+                <div class="fgroup">
+                  <h3>我的笔记</h3>
+                  <div class="f">
+                    <label>OneNote 笔记文件夹</label>
+                    <div class="inline">
+                      <input id="setDataDir" value="D:\\NoteRAG\\graph\\onenote_markdown">
+                      <button class="btn ghost sm" onclick="toast('已选择文件夹')" style="height:36px">选择</button>
+                    </div>
+                    <div class="tip">从 OneNote 导出的笔记所在位置。</div>
+                  </div>
+                  <div class="f">
+                    <label>知识库名称</label>
+                    <input id="setKbName" value="NoteRAG-OneNote">
+                    <div class="tip">只是给这个知识库起个名字，随手填一个就行。</div>
+                  </div>
+                </div>
+
+                <details class="adv">
+                  <summary>高级设置（一般不用改）</summary>
+                  <div class="f">
+                    <label>引擎程序路径</label>
+                    <input id="setEnginePath" value="D:\\NoteRAG\\weknora\\WeKnora-lite.exe">
+                  </div>
+                  <div class="f">
+                    <label>检索用的向量模型</label>
+                    <input id="setEmbed" value="bge-m3">
+                  </div>
+                  <div class="f">
+                    <label style="display:flex;align-items:center;gap:8px;color:var(--nr-text2)">
+                      <input type="checkbox" id="chkOllama" style="width:auto;height:auto">
+                      改用本机 Ollama，完全离线（忽略上面的云端模型）
+                    </label>
+                  </div>
+                </details>
+              </div>
+            </div>
+            <div class="foot">
+              <button class="btn ghost sm" onclick="toast('已放弃修改')">取消</button>
+              <button class="btn primary sm" onclick="toast('设置已保存')">保存</button>
+            </div>
+          </div>
+
+          <div class="page" id="page-about">
+            <div class="about">
+              <h3>NoteRAG</h3>
+              <p class="ver">版本 0.4.0 · 底层引擎 WeKnora (MIT)</p>
+              <p>把你在 OneNote 里多年积累的笔记，变成一个可以直接对话的私人知识库。不用搬家、不用手动导出，笔记始终留在这台电脑上。</p>
+              <ul>
+                <li><b>不迁移</b>：直接读你现有的 OneNote 笔记，不动你的笔记本结构</li>
+                <li><b>不出网</b>：读取、索引、检索全部在本机完成</li>
+                <li><b>可溯源</b>：每个回答都标注来自哪篇笔记，一键跳回原文</li>
+              </ul>
+              <p>数据位置：<code id="aboutPath">D:\NoteRAG\graph\onenote_markdown</code></p>
+              <p style="margin-top:16px">
+                <button class="btn ghost sm" onclick="toast('已打开数据目录')">打开数据目录</button>
+                <button class="btn ghost sm" onclick="toast('已切换到 OneNote 功能区视图')">查看 OneNote 上的按钮</button>
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+var tm;
+function toast(m){
+  var t=$('#toast');t.textContent=m;t.classList.add('on');
+  clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('on')},2400);
+}
+function switchScreen(id){
+  $$('.screen').forEach(function(s){s.classList.toggle('active',s.id===id)});
+  $$('#viewSeg button').forEach(function(b){b.classList.toggle('active',b.dataset.screen===id)});
+}
+function navTo(p){
+  $$('.nav-item').forEach(function(b){b.classList.toggle('on',b.dataset.page===p)});
+  $$('.page').forEach(function(el){el.classList.toggle('on',el.id==='page-'+p)});
+  var cs=$('#chatScroll'); if(cs) cs.scrollTop=cs.scrollHeight;
+}
+function goIndex(){
+  switchScreen('screen-app');navTo('kb');
+  setTimeout(startIndex,320);
+}
+function toggleKey(btn){
+  var i=$('#setKey');
+  var show=i.type==='password';
+  i.type=show?'text':'password';
+  btn.textContent=show?'隐藏':'显示';
+}
+
+var engineOn=true;
+function toggleEngine(){
+  engineOn=!engineOn;
+  var pill=$('#enginePill');
+  pill.className='pill '+(engineOn?'ok':'off');
+  pill.innerHTML='<i></i>'+(engineOn?'引擎已就绪':'引擎未启动');
+  var b=$('#engineBtn');
+  b.textContent=engineOn?'停止引擎':'启动引擎';
+  b.className='btn '+(engineOn?'ghost':'primary')+' sm';
+  $('#kbState').textContent=engineOn?'已就绪':'未启动';
+  toast(engineOn?'引擎已启动':'引擎已停止');
+}
+
+var indexing=false;
+function startIndex(){
+  if(indexing) return;
+  if(!engineOn){toast('请先启动引擎');return}
+  indexing=true;
+  var bar=$('#idxBar'),st=$('#idxStatus'),b=$('#idxBtn');
+  b.disabled=true;b.textContent='索引中…';
+  bar.style.width='0%';
+  st.textContent='正在扫描 OneNote 笔记本…';
+  var p=0;
+  var t=setInterval(function(){
+    p+=Math.random()*9+4; if(p>100)p=100;
+    bar.style.width=p+'%';
+    if(p>34&&p<72) st.textContent='正在解析并把笔记写入知识库…';
+    if(p>=72&&p<100) st.textContent='正在生成检索索引…';
+    if(p>=100){
+      clearInterval(t);
+      st.textContent='索引完成：新增 12 篇，更新 3 篇，共 78 篇可用（用时 46 秒）';
+      b.disabled=false;b.textContent='再次索引';
+      indexing=false;
+      toast('索引完成，78 篇笔记可检索');
+    }
+  },150);
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+var DOCKER={
+  p:['容器内 DNS 解析失败，需要显式指定 dns 配置',
+     '数据卷权限 1000:1000 不匹配，挂载后读写失败',
+     '镜像架构不一致（arm64 / amd64），需要指定 --platform'],
+  s:['《Docker 部署》','《运维笔记》']
+};
+var CONTRACT={
+  p:['A 客户是月结 30 天，B 客户要求预付 30%',
+     'A 客户违约金 5%，B 客户为 8%',
+     'B 客户多了独家条款，A 客户没有'],
+  s:['《A 客户合同》','《B 客户合同》','《付款条款对比》']
+};
+function pick(q){
+  if(q.indexOf('合同')>=0||q.indexOf('客户')>=0) return CONTRACT;
+  return DOCKER;
+}
+function addMsg(cls,html){
+  var d=document.createElement('div');
+  d.className='msg '+cls;d.innerHTML=html;
+  var cs=$('#chatScroll');cs.appendChild(d);cs.scrollTop=cs.scrollHeight;
+  return d;
+}
+function send(q){
+  var box=$('#inputBox');
+  q=(q||box.value||'').trim();
+  if(!q){toast('先说点什么吧');return}
+  box.value='';
+  $('#emptyState').style.display='none';
+  addMsg('me',esc(q));
+  var t=addMsg('ai','<span class="dots"><i></i><i></i><i></i></span>');
+  var d=pick(q);
+  setTimeout(function(){
+    var html='<p>根据你的笔记，主要有 '+d.p.length+' 处：</p><ol>';
+    d.p.forEach(function(x){html+='<li>'+x+'</li>'});
+    html+='</ol><div class="sources"><span class="lb">来源</span>';
+    d.s.forEach(function(s){
+      html+='<button class="chip" onclick="toast(\'已在 OneNote 中定位到 '+s+'\')">'+s+'</button>';
+    });
+    html+='<button class="chip link" onclick="toast(\'已跳回 OneNote 对应页面\')">查看原文</button></div>';
+    t.innerHTML=html;
+    var cs=$('#chatScroll');cs.scrollTop=cs.scrollHeight;
+  },780);
+}
+document.addEventListener('DOMContentLoaded',function(){
+  var box=$('#inputBox');
+  box.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}
+  });
+});
+</script>
+</body>
+</html>

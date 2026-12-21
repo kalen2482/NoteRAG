@@ -1,0 +1,32 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Classes\CLSID\{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}]
+""="NoteRAG.Connect"
+
+[HKEY_CURRENT_USER\Software\Classes\CLSID\{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}\InprocServer32]
+""="C:/Windows/System32/mscoree.dll"
+"Class"="NoteRAG.Connect.Connect"
+"Assembly"="NoteRAG.Connect, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+"CodeBase"="file:///D:/NoteRAG/noterag/NoteRAG.Connect/NoteRAG.Connect.dll"
+"ThreadingModel"="Both"
+
+[HKEY_CURRENT_USER\Software\Classes\CLSID\{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}\InprocServer32\1.0.0.0]
+"Class"="NoteRAG.Connect.Connect"
+"Assembly"="NoteRAG.Connect, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+"CodeBase"="file:///D:/NoteRAG/noterag/NoteRAG.Connect/NoteRAG.Connect.dll"
+
+[HKEY_CURRENT_USER\Software\Classes\CLSID\{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}\ProgId]
+""="NoteRAG.Connect"
+
+[HKEY_CURRENT_USER\Software\Classes\NoteRAG.Connect]
+""="{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}"
+
+[HKEY_CURRENT_USER\Software\Classes\NoteRAG.Connect\CLSID]
+""="{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}"
+
+[HKEY_CURRENT_USER\Software\Microsoft\Office\OneNote\Addins\NoteRAG.Connect]
+"LoadBehavior"=dword:00000003
+"FriendlyName"="NoteRAG"
+"Description"="NoteRAG - OneNote 个人 RAG 知识库插件"

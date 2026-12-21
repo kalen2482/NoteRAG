@@ -1,0 +1,27 @@
+REGEDIT4
+
+[HKEY_CLASSES_ROOT\NoteRAG.Connect]
+@="NoteRAG.Connect.Connect"
+
+[HKEY_CLASSES_ROOT\NoteRAG.Connect\CLSID]
+@="{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}"
+
+[HKEY_CLASSES_ROOT\CLSID\{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}]
+@="NoteRAG.Connect.Connect"
+
+[HKEY_CLASSES_ROOT\CLSID\{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}\InprocServer32]
+@="mscoree.dll"
+"ThreadingModel"="Both"
+"Class"="NoteRAG.Connect.Connect"
+"Assembly"="NoteRAG.Connect, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+
+[HKEY_CLASSES_ROOT\CLSID\{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}\InprocServer32\1.0.0.0]
+"Class"="NoteRAG.Connect.Connect"
+"Assembly"="NoteRAG.Connect, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+"RuntimeVersion"="v4.0.30319"
+
+[HKEY_CLASSES_ROOT\CLSID\{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}\ProgId]
+@="NoteRAG.Connect"
+
+[HKEY_CLASSES_ROOT\CLSID\{B3C7A11E-4D2F-4B8A-9C5E-1F6A7B8C9D0E}\Implemented Categories\{62C8FE65-4EBB-45E7-B440-6E39B2CDBF29}]

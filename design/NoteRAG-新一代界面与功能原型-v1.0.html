@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteRAG v1.0 新一代界面与功能原型</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .brand-gradient { background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 55%, #5B21B6 100%); }
+    .soft-purple { background: rgba(124, 58, 237, 0.09); color: #6D28D9; border-color: rgba(124, 58, 237, 0.22); }
+    .ribbon-btn { transition: all 150ms ease; }
+    .ribbon-btn:hover { background: rgba(124, 58, 237, 0.08); transform: translateY(-1px); }
+    .ribbon-toggle-on { background: rgba(124, 58, 237, 0.14); border-color: rgba(124, 58, 237, 0.45); color: #5B21B6; }
+    .flash-insert { animation: highlightPulse 900ms ease-out; }
+    @keyframes highlightPulse {
+      0% { background-color: rgba(124, 58, 237, 0.18); }
+      100% { background-color: transparent; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(140, 140, 160, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 min-h-screen flex flex-col gap-2.5 select-none">
+
+  <!-- 顶部原型导览提示条 -->
+  <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
+    <div class="flex items-center gap-2">
+      <span class="px-2 py-0.5 rounded-md brand-gradient text-white font-semibold">v1.0 设计原型</span>
+      <span class="font-medium">重点看两处升级：① 左上角填满的 OneNote「NoteRAG」4 组工具栏；② 右侧全新 Copilot/Notion 级高颜值侧边栏</span>
+    </div>
+    <div class="text-[var(--muted-foreground)]">可直接点击顶部工具栏按钮、在左侧笔记敲 <code class="px-1 py-0.5 rounded bg-[var(--sidebar)]"># 标题</code> 回车，或点右侧「插入到笔记」互动体验</div>
+  </div>
+
+  <!-- 模拟桌面主工作区：左侧 OneNote + 右侧无缝融合 NoteRAG 1.0 -->
+  <div class="flex-1 min-h-[680px] rounded-2xl border border-[var(--border)] overflow-hidden shadow-lg flex bg-[var(--card)]">
+
+    <!-- ==================== 左侧：OneNote 桌面版（含全新满配 NoteRAG 功能区） ==================== -->
+    <section class="flex-1 min-w-0 flex flex-col border-r border-[var(--border)] bg-[var(--card)]">
+
+      <!-- OneNote 紫色系统顶栏 -->
+      <div class="h-9 bg-[#6D28D9] text-white px-3.5 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2.5">
+          <div class="w-5 h-5 rounded bg-white/20 flex items-center justify-center font-bold text-xs">N</div>
+          <span class="opacity-90">第三方商店 - OneNote</span>
+        </div>
+        <div class="w-64 h-6 rounded-md bg-white/15 px-2.5 flex items-center text-white/80 text-xs">🔍 搜索笔记本…</div>
+        <div class="flex items-center gap-3 opacity-85">
+          <span class="px-2 py-0.5 rounded bg-white/15 text-xs">Sticky Notes</span>
+          <span>—</span><span>□</span><span>✕</span>
+        </div>
+      </div>
+
+      <!-- OneNote 菜单选项卡行 -->
+      <div class="h-8 bg-[var(--sidebar)] px-3 flex items-end gap-5 text-xs border-b border-[var(--border)]">
+        <span class="pb-1.5 text-[var(--muted-foreground)]">文件</span>
+        <span class="pb-1.5 text-[var(--muted-foreground)]">开始</span>
+        <span class="pb-1.5 text-[var(--muted-foreground)]">插入</span>
+        <span class="pb-1.5 text-[var(--muted-foreground)]">绘图</span>
+        <span class="pb-1.5 text-[var(--muted-foreground)]">历史记录</span>
+        <span class="pb-1.5 text-[var(--muted-foreground)]">审阅</span>
+        <span class="pb-1.5 text-[var(--muted-foreground)]">视图</span>
+        <span class="pb-1.5 font-semibold text-[#6D28D9] border-b-2 border-[#6D28D9]">NoteRAG</span>
+      </div>
+
+      <!-- ★ 核心改进 1：充实、美观、分组清晰的 NoteRAG Ribbon 功能区（彻底解决图 1 空白浪费） ★ -->
+      <div class="bg-[var(--card)] border-b border-[var(--border)] px-3 py-1.5 flex items-stretch gap-3 overflow-x-auto text-xs">
+
+        <!-- 分组 1：AI 笔记助手 -->
+        <div class="flex flex-col justify-between pr-3 border-r border-[var(--border)]">
+          <div class="flex items-center gap-1">
+            <button onclick="flashSidebar()" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg brand-gradient text-white flex items-center justify-center shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <span class="font-medium">AI 侧边栏</span>
+            </button>
+            <button onclick="runPageAi('总结核心要点')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg soft-purple border flex items-center justify-center">✨</div>
+              <span>总结本页</span>
+            </button>
+            <button onclick="runPageAi('提取待办事项')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg soft-purple border flex items-center justify-center">☑️</div>
+              <span>提取待办</span>
+            </button>
+            <button onclick="runPageAi('润色并结构化排版')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg soft-purple border flex items-center justify-center">🪄</div>
+              <span>AI 润色</span>
+            </button>
+          </div>
+          <div class="text-center text-[11px] text-[var(--muted-foreground)] mt-0.5">AI 笔记助手</div>
+        </div>
+
+        <!-- 分组 2：Markdown 排版（显眼开关 + 一键粘贴/转换） -->
+        <div class="flex flex-col justify-between pr-3 border-r border-[var(--border)]">
+          <div class="flex items-center gap-1">
+            <button id="btnLiveMdToggle" onclick="toggleLiveMd()" class="ribbon-btn ribbon-toggle-on border px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg bg-[#6D28D9] text-white flex items-center justify-center font-mono font-bold text-xs">M↓</div>
+              <span id="lblLiveMdToggle" class="font-semibold">实时 MD: 开</span>
+            </button>
+            <button onclick="pasteDemoMarkdown()" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer" title="Ctrl+Shift+V">
+              <div class="w-7 h-7 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-center">📋</div>
+              <span>粘贴 MD</span>
+            </button>
+            <button onclick="convertRawMdInCanvas()" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer" title="Ctrl+Shift+M">
+              <div class="w-7 h-7 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-center">⚡</div>
+              <span>选区转排版</span>
+            </button>
+            <button onclick="showRibbonNotice('已将整页《第三方商店》复制为干净的 Markdown 文本')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer" title="Ctrl+Shift+C">
+              <div class="w-7 h-7 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-center">📤</div>
+              <span>复制为 MD</span>
+            </button>
+          </div>
+          <div class="text-center text-[11px] text-[var(--muted-foreground)] mt-0.5">Markdown 原生支持</div>
+        </div>
+
+        <!-- 分组 3：Notion 风格快捷块（一键往光标处插入） -->
+        <div class="flex flex-col justify-between pr-3 border-r border-[var(--border)]">
+          <div class="flex items-center gap-1">
+            <button onclick="insertBlock('code')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-center font-mono text-xs text-[#6D28D9]">&lt;/&gt;</div>
+              <span>代码高亮框</span>
+            </button>
+            <button onclick="insertBlock('info')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center justify-center">💡</div>
+              <span>信息提示框</span>
+            </button>
+            <button onclick="insertBlock('warn')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">⚠️</div>
+              <span>警告提示框</span>
+            </button>
+            <button onclick="insertBlock('table')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-center">📊</div>
+              <span>漂亮表格</span>
+            </button>
+            <button onclick="insertBlock('toc')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-center">📑</div>
+              <span>页内目录</span>
+            </button>
+          </div>
+          <div class="text-center text-[11px] text-[var(--muted-foreground)] mt-0.5">Notion 快捷组件（Alt+/）</div>
+        </div>
+
+        <!-- 分组 4：整理与知识库 -->
+        <div class="flex flex-col justify-between">
+          <div class="flex items-center gap-1">
+            <button onclick="showRibbonNotice('已自动合并选中段落中的多余断行')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-center">🧹</div>
+              <span>合并断行</span>
+            </button>
+            <button onclick="switchDrawer('kb')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center">🔄</div>
+              <span>同步知识库</span>
+            </button>
+            <button onclick="switchDrawer('settings')" class="ribbon-btn px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer">
+              <div class="w-7 h-7 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] flex items-center justify-center">⚙️</div>
+              <span>设置</span>
+            </button>
+          </div>
+          <div class="text-center text-[11px] text-[var(--muted-foreground)] mt-0.5">整理与系统</div>
+        </div>
+
+        <div id="ribbonFeedback" class="ml-auto self-center text-xs text-[#6D28D9] font-medium px-2"></div>
+      </div>
+
+      <!-- OneNote 主体三栏：笔记本树 + 页面列表 + 可实时体验 Markdown 的笔记画布 -->
+      <div class="flex-1 flex min-h-0">
+        <!-- 左树 -->
+        <div class="w-36 border-r border-[var(--border)] bg-[var(--sidebar)] p-2.5 space-y-1.5 text-xs">
+          <div class="font-semibold text-[var(--muted-foreground)] px-1.5">我的个人文档</div>
+          <div class="px-2 py-1 rounded text-[var(--muted-foreground)]">📁 保密分区</div>
+          <div class="px-2 py-1 rounded text-[var(--muted-foreground)]">📁 云南</div>
+          <div class="px-2 py-1 rounded soft-purple border font-medium">📁 个人学习</div>
+          <div class="px-2 py-1 rounded text-[var(--muted-foreground)]">📁 技术与学习资料</div>
+        </div>
+
+        <!-- 中间页列表 -->
+        <div class="w-40 border-r border-[var(--border)] bg-[var(--card)] p-2.5 space-y-1 text-xs">
+          <div class="px-2 py-1.5 rounded border border-[var(--border)] text-center text-[var(--muted-foreground)] mb-2">+ 添加页</div>
+          <div onclick="loadDemoPage(0)" id="pg-0" class="px-2.5 py-2 rounded-lg cursor-pointer soft-purple border font-semibold">第三方商店</div>
+          <div onclick="loadDemoPage(1)" id="pg-1" class="px-2.5 py-2 rounded-lg cursor-pointer hover:bg-[var(--sidebar)]">Windows KMS 密钥</div>
+          <div onclick="loadDemoPage(2)" id="pg-2" class="px-2.5 py-2 rounded-lg cursor-pointer hover:bg-[var(--sidebar)]">Docker 部署踩坑</div>
+        </div>
+
+        <!-- 右侧 OneNote 笔记编辑画布（支持真实敲 # 标题 + Enter！） -->
+        <div class="flex-1 p-7 overflow-y-auto flex flex-col gap-3 bg-[var(--card)]">
+          <div class="border-b border-[var(--border)] pb-2">
+            <h1 id="canvasTitle" class="text-2xl font-normal">第三方商店</h1>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1">2026年11月27日 09:45 · 实时 Markdown 已就绪</div>
+          </div>
+
+          <!-- 已渲染的原生 OneNote 块容器 -->
+          <div id="canvasBlocks" class="space-y-3 text-sm leading-relaxed"></div>
+
+          <!-- 模拟 OneNote 光标输入行（真实体验敲 # 标题 / - [ ] 待办 / > 提示 按回车即时变原生排版！） -->
+          <div class="mt-2 pt-2 border-t border-dashed border-[var(--border)]">
+            <input id="liveNoteInput" type="text"
+              placeholder="在此直接敲 Markdown 按回车试试！例如：# 二级架构  或  - [ ] 接入支付接口  或  > [!INFO] 核心结论"
+              onkeydown="handleLiveOneNoteInput(event)"
+              class="w-full bg-transparent text-sm py-1.5 px-1 focus:outline-none border-b border-transparent focus:border-[#6D28D9]/40" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 右侧：全新高颜值 NoteRAG v1.0 侧边栏（WebView2 现代设计） ==================== -->
+    <aside id="sidebarPane" class="w-[390px] flex flex-col bg-[var(--sidebar)] relative">
+
+      <!-- 1. 极简一体式顶栏（取代旧版三层灰条） -->
+      <header class="h-12 px-3.5 bg-[var(--card)] border-b border-[var(--border)] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-xl brand-gradient text-white flex items-center justify-center font-bold text-xs shadow-sm">N</div>
+          <div>
+            <div class="text-xs font-bold leading-none flex items-center gap-1.5">
+              <span>NoteRAG</span>
+              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>91 篇就绪
+              </span>
+            </div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">BGE-Base 内置离线引擎</div>
+          </div>
+        </div>
+
+        <!-- 顶栏精致图标动作组 -->
+        <div class="flex items-center gap-1">
+          <button onclick="switchDrawer('chat')" id="navBtn-chat" title="AI 对话" class="px-2 py-1.5 rounded-lg soft-purple border text-xs font-medium cursor-pointer">对话</button>
+          <button onclick="switchDrawer('history')" id="navBtn-history" title="历史会话" class="px-2 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:bg-[var(--sidebar)] cursor-pointer">历史</button>
+          <button onclick="switchDrawer('kb')" id="navBtn-kb" title="知识库" class="px-2 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:bg-[var(--sidebar)] cursor-pointer">知识库</button>
+          <button onclick="switchDrawer('settings')" id="navBtn-settings" title="设置" class="px-2 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:bg-[var(--sidebar)] cursor-pointer">⚙️</button>
+        </div>
+      </header>
+
+      <!-- ===== 主视图：高颜值对话流 ===== -->
+      <div id="drawer-chat" class="flex-1 flex flex-col min-h-0">
+
+        <!-- ★ 核心改进 2：当前页面智能感知胶囊卡（不用手动复制粘贴） ★ -->
+        <div class="mx-3 mt-3 p-2.5 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5 font-medium truncate">
+              <span class="text-[#6D28D9]">📄</span>
+              <span>当前页面：</span>
+              <span id="ctxPageName" class="font-semibold">第三方商店</span>
+            </div>
+            <span class="text-[11px] text-[var(--muted-foreground)]">实时联动</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button onclick="runPageAi('总结核心要点')" class="px-2.5 py-1 rounded-lg bg-[var(--sidebar)] hover:border-[#6D28D9] border border-[var(--border)] transition cursor-pointer">✨ 总结本页</button>
+            <button onclick="runPageAi('提取待办清单')" class="px-2.5 py-1 rounded-lg bg-[var(--sidebar)] hover:border-[#6D28D9] border border-[var(--border)] transition cursor-pointer">☑️ 提取待办</button>
+            <button onclick="runPageAi('结合历史笔记补充建议')" class="px-2.5 py-1 rounded-lg bg-[var(--sidebar)] hover:border-[#6D28D9] border border-[var(--border)] transition cursor-pointer">🔍 关联旧笔记</button>
+          </div>
+        </div>
+
+        <!-- 对话消息滚动区 -->
+        <div id="chatStream" class="flex-1 overflow-y-auto px-3 py-3 space-y-3 text-xs"></div>
+
+        <!-- ★ 核心改进 3：Notion AI / Copilot 风格双层圆角悬浮输入舱 ★ -->
+        <div class="p-3 pt-1">
+          <div class="rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-sm p-2.5 focus-within:border-[#6D28D9] transition">
+            <textarea id="composerInput" rows="2" placeholder="向你的 91 篇笔记提问，或让 AI 整理当前页…"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendUserChat();}"
+              class="w-full bg-transparent text-xs leading-relaxed resize-none focus:outline-none"></textarea>
+            <div class="flex items-center justify-between pt-1.5 mt-1 border-t border-[var(--border)]">
+              <div class="flex items-center gap-1.5">
+                <select id="scopePill" class="text-[11px] bg-[var(--sidebar)] border border-[var(--border)] rounded-full px-2.5 py-1 focus:outline-none cursor-pointer">
+                  <option>📚 全部笔记 (91)</option>
+                  <option>📁 个人学习</option>
+                  <option>📁 技术与学习资料</option>
+                  <option>📄 仅当前页面</option>
+                </select>
+              </div>
+              <button onclick="sendUserChat()" class="px-3.5 py-1.5 rounded-xl brand-gradient text-white text-xs font-medium shadow-sm hover:opacity-95 cursor-pointer flex items-center gap-1">
+                <span>发送</span><span>↑</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 抽屉视图：历史会话（解决重启丢记录） ===== -->
+      <div id="drawer-history" class="hidden flex-1 p-3.5 space-y-2.5 overflow-y-auto text-xs">
+        <div class="flex items-center justify-between mb-1">
+          <span class="font-semibold text-sm">历史问答记录</span>
+          <button onclick="newChatSession()" class="px-2.5 py-1 rounded-lg brand-gradient text-white cursor-pointer">+ 新对话</button>
+        </div>
+        <div onclick="switchDrawer('chat')" class="p-3 rounded-xl bg-[var(--card)] border border-[#6D28D9]/40 cursor-pointer space-y-1">
+          <div class="font-semibold">第三方商店渠道对比与接入方案</div>
+          <div class="text-[var(--muted-foreground)]">刚刚 · 关联 2 篇笔记</div>
+        </div>
+        <div onclick="switchDrawer('chat')" class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[#6D28D9]/40 cursor-pointer space-y-1">
+          <div class="font-semibold">Windows Server 2012 KMS 激活密钥查询</div>
+          <div class="text-[var(--muted-foreground)]">昨天 17:52 · 命中《Windows综合》表格</div>
+        </div>
+        <div onclick="switchDrawer('chat')" class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[#6D28D9]/40 cursor-pointer space-y-1">
+          <div class="font-semibold">Docker 生产环境部署踩坑汇总</div>
+          <div class="text-[var(--muted-foreground)]">3 天前 · 关联 3 篇笔记</div>
+        </div>
+      </div>
+
+      <!-- ===== 抽屉视图：精美的知识库卡片（不再溢出裁切） ===== -->
+      <div id="drawer-kb" class="hidden flex-1 p-3.5 space-y-3 overflow-y-auto text-xs">
+        <div class="p-3.5 rounded-2xl brand-gradient text-white shadow-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="opacity-90">本地向量知识库</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-[11px]">BGE-Base 离线就绪</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-2xl font-bold">91</span>
+            <span class="opacity-85">篇可检索笔记 · 4 个笔记本</span>
+          </div>
+          <div class="pt-1 flex gap-2">
+            <button onclick="showRibbonNotice('正在从 OneNote 增量实时同步最新变更…')" class="flex-1 py-1.5 rounded-lg bg-white text-[#5B21B6] font-semibold cursor-pointer">🔄 一键增量同步</button>
+            <button class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 cursor-pointer">重建</button>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] divide-y divide-[var(--border)]">
+          <div class="p-2.5 flex items-center justify-between"><span>📁 工作文档</span><span class="text-emerald-600 font-medium">29 篇 · 已同步</span></div>
+          <div class="p-2.5 flex items-center justify-between"><span>📁 技术与学习资料</span><span class="text-emerald-600 font-medium">53 篇 · 含完整表格</span></div>
+          <div class="p-2.5 flex items-center justify-between"><span>📁 我的个人文档</span><span class="text-emerald-600 font-medium">8 篇 · 已同步</span></div>
+          <div class="p-2.5 flex items-center justify-between"><span>📁 快速笔记</span><span class="text-emerald-600 font-medium">1 篇 · 已同步</span></div>
+        </div>
+      </div>
+
+      <!-- ===== 抽屉视图：清晰现代的分组设置 ===== -->
+      <div id="drawer-settings" class="hidden flex-1 p-3.5 space-y-3 overflow-y-auto text-xs">
+        <div class="font-semibold text-sm">系统与体验设置</div>
+        <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
+          <div class="font-semibold text-[#6D28D9]">OneNote 联动与 Markdown</div>
+          <label class="flex items-center justify-between"><span>回车实时转原生 Markdown 排版</span><input type="checkbox" checked class="accent-[#6D28D9]" /></label>
+          <label class="flex items-center justify-between"><span>启动时自动打开并贴合 OneNote</span><input type="checkbox" checked class="accent-[#6D28D9]" /></label>
+        </div>
+        <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2">
+          <div class="font-semibold text-[#6D28D9]">本地检索向量模型</div>
+          <div class="p-2 rounded-lg soft-purple border font-medium">✓ BGE-Base-zh-v1.5（随包内置 · 离线极速）</div>
+          <div class="p-2 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-[var(--muted-foreground)]">Qwen3-Embedding-0.6B（高精度 · 按需下载）</div>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <script>
+    const demoPages = [
+      {
+        title: '第三方商店',
+        blocks: [
+          { html: '<p>整理主流应用分发渠道抽成比例与审核周期对比：</p>' },
+          { html: '<div class="p-3 rounded-lg bg-sky-500/10 border-l-4 border-sky-500 text-xs"><strong>💡 信息提示：</strong>海外与国内安卓渠道联运分成差异较大，接入前需确认支付 SDK 合规要求。</div>' },
+          { html: '<p class="text-[var(--muted-foreground)] font-mono text-xs">## 待转排版的原始 Markdown 示例（点上方「⚡ 选区转排版」试试）：<br/>- [ ] 梳理华为应用市场联运协议<br/>- [x] 完成 Apple App Store 税务表单</p>', isRawMd: true }
+        ]
+      },
+      {
+        title: 'Windows KMS 密钥',
+        blocks: [
+          { html: '<h2 class="text-base font-bold text-[#1E4E79]">Windows Server 2012 客户端安装密钥（GVLK）</h2>' },
+          { html: '<table class="w-full text-xs border-collapse border border-[var(--border)]"><tr class="soft-purple"><th class="border border-[var(--border)] p-1.5 text-left">操作系统版本</th><th class="border border-[var(--border)] p-1.5 text-left">KMS 密钥</th></tr><tr><td class="border border-[var(--border)] p-1.5">Windows Server 2012 标准版</td><td class="border border-[var(--border)] p-1.5 font-mono">XC9B7-NBPP2-83J2H-RHMBY-92BT4</td></tr><tr><td class="border border-[var(--border)] p-1.5">Windows Server 2012 数据中心版</td><td class="border border-[var(--border)] p-1.5 font-mono">48HP8-DN98B-MYWDG-T2DCC-8W83P</td></tr></table>' }
+        ]
+      },
+      {
+        title: 'Docker 部署踩坑',
+        blocks: [
+          { html: '<h2 class="text-base font-bold text-[#1E4E79]">容器网络与存储挂载注意事项</h2>' },
+          { html: '<div class="p-3 rounded-lg bg-amber-500/10 border-l-4 border-amber-500 text-xs"><strong>⚠️ 注意：</strong>Windows 路径含中文时 SQLite WAL 文件锁可能无法正常释放。</div>' }
+        ]
+      }
+    ];
+
+    let curPageIdx = 0;
+    let liveMdOn = true;
+
+    const chatList = [
+      { role: 'user', text: 'Windows Server 2012 标准版的 KMS key 是多少？' },
+      {
+        role: 'ai',
+        text: '根据《Windows KMS 密钥》中的表格记录，**Windows Server 2012 标准版**（含 Standard Core）的客户端安装密钥为：',
+        code: 'XC9B7-NBPP2-83J2H-RHMBY-92BT4',
+        sourcePage: 1,
+        sourceLabel: 'Windows KMS 密钥'
+      }
+    ];
+
+    function renderCanvas() {
+      const p = demoPages[curPageIdx];
+      document.getElementById('canvasTitle').textContent = p.title;
+      document.getElementById('ctxPageName').textContent = p.title;
+      document.getElementById('canvasBlocks').innerHTML = p.blocks.map(b => `<div class="flash-insert">${b.html}</div>`).join('');
+      [0, 1, 2].forEach(i => {
+        document.getElementById('pg-' + i).className = i === curPageIdx
+          ? 'px-2.5 py-2 rounded-lg cursor-pointer soft-purple border font-semibold'
+          : 'px-2.5 py-2 rounded-lg cursor-pointer hover:bg-[var(--sidebar)]';
+      });
+    }
+
+    function loadDemoPage(i) { curPageIdx = i; renderCanvas(); }
+
+    function toggleLiveMd() {
+      liveMdOn = !liveMdOn;
+      const btn = document.getElementById('btnLiveMdToggle');
+      const lbl = document.getElementById('lblLiveMdToggle');
+      btn.className = liveMdOn
+        ? 'ribbon-btn ribbon-toggle-on border px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer'
+        : 'ribbon-btn border border-transparent px-2.5 py-1.5 rounded-lg flex flex-col items-center gap-1 cursor-pointer opacity-75';
+      lbl.textContent = liveMdOn ? '实时 MD: 开' : '实时 MD: 关';
+      showRibbonNotice(liveMdOn ? '已开启：在笔记中敲 Markdown 按回车自动转原生排版' : '已暂停回车实时转换');
+    }
+
+    function handleLiveOneNoteInput(e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const inp = document.getElementById('liveNoteInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+
+      let html = `<p>${escapeHtml(val)}</p>`;
+      if (liveMdOn) {
+        if (val.startsWith('# ')) html = `<h2 class="text-lg font-bold text-[#1E4E79]">${escapeHtml(val.slice(2))}</h2>`;
+        else if (val.startsWith('## ')) html = `<h3 class="text-base font-bold text-[#4A0F6B]">${escapeHtml(val.slice(3))}</h3>`;
+        else if (val.startsWith('- [ ] ')) html = `<label class="flex items-center gap-2"><input type="checkbox" class="accent-[#6D28D9]"/><span>${escapeHtml(val.slice(6))}</span></label>`;
+        else if (val.startsWith('- [x] ')) html = `<label class="flex items-center gap-2"><input type="checkbox" checked class="accent-[#6D28D9]"/><span class="line-through opacity-70">${escapeHtml(val.slice(6))}</span></label>`;
+        else if (val.startsWith('- ')) html = `<div class="flex items-center gap-2"><span class="text-[#6D28D9] font-bold">•</span><span>${escapeHtml(val.slice(2))}</span></div>`;
+        else if (val.toUpperCase().startsWith('> [!INFO]')) html = `<div class="p-3 rounded-lg bg-sky-500/10 border-l-4 border-sky-500 text-xs"><strong>💡 信息：</strong>${escapeHtml(val.slice(9).trim())}</div>`;
+        else if (val.startsWith('> ')) html = `<blockquote class="pl-3 border-l-4 border-[#6D28D9] text-[var(--muted-foreground)] italic">${escapeHtml(val.slice(2))}</blockquote>`;
+        showRibbonNotice('⚡ 已在回车瞬间自动转为 OneNote 原生排版');
+      }
+      demoPages[curPageIdx].blocks.push({ html });
+      renderCanvas();
+    }
+
+    function insertBlock(kind) {
+      const map = {
+        code: `<div class="rounded-lg bg-[var(--sidebar)] border border-[var(--border)] p-3 font-mono text-xs"><div class="text-[10px] text-[var(--muted-foreground)] font-bold mb-1">PYTHON</div><div><span class="text-[#7719AA] font-semibold">def</span> verify_receipt(token):<br/>&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-[#7719AA] font-semibold">return</span> <span class="text-emerald-600">"status_ok"</span></div></div>`,
+        info: `<div class="p-3 rounded-lg bg-sky-500/10 border-l-4 border-sky-500 text-xs"><strong>💡 提示：</strong>在此直接编辑你的重点提示信息…</div>`,
+        warn: `<div class="p-3 rounded-lg bg-amber-500/10 border-l-4 border-amber-500 text-xs"><strong>⚠️ 警告：</strong>在此记录上线前的关键风险项…</div>`,
+        table: `<table class="w-full text-xs border-collapse border border-[var(--border)]"><tr class="soft-purple"><th class="border border-[var(--border)] p-1.5 text-left">渠道名称</th><th class="border border-[var(--border)] p-1.5 text-left">抽成比例</th><th class="border border-[var(--border)] p-1.5 text-left">结算周期</th></tr><tr><td class="border border-[var(--border)] p-1.5">Apple App Store</td><td class="border border-[var(--border)] p-1.5">15% ~ 30%</td><td class="border border-[var(--border)] p-1.5">月结 T+45</td></tr></table>`,
+        toc: `<div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] text-xs space-y-1"><div class="font-bold text-[#6D28D9]">📑 页面目录</div><div>1. 渠道抽成对比</div><div>2. 接入待办事项</div></div>`
+      };
+      demoPages[curPageIdx].blocks.push({ html: map[kind] });
+      renderCanvas();
+      showRibbonNotice('✓ 已插入到当前 OneNote 光标位置');
+    }
+
+    function pasteDemoMarkdown() {
+      demoPages[curPageIdx].blocks.push({
+        html: `<div class="space-y-2"><h3 class="text-base font-bold text-[#4A0F6B]">第三方渠道审核要点（由 Markdown 原生粘贴）</h3><label class="flex items-center gap-2"><input type="checkbox" class="accent-[#6D28D9]"/><span>准备软著与隐私合规链接</span></label><label class="flex items-center gap-2"><input type="checkbox" checked class="accent-[#6D28D9]"/><span>完成沙盒支付联调</span></label></div>`
+      });
+      renderCanvas();
+      showRibbonNotice('📋 已将剪贴板 Markdown 原生排版粘贴到 OneNote');
+    }
+
+    function convertRawMdInCanvas() {
+      const b = demoPages[curPageIdx].blocks.find(x => x.isRawMd);
+      if (b) {
+        b.isRawMd = false;
+        b.html = `<div class="space-y-1.5"><h3 class="text-sm font-bold text-[#4A0F6B]">待转排版的原始 Markdown 示例（已原地转换！）</h3><label class="flex items-center gap-2"><input type="checkbox" class="accent-[#6D28D9]"/><span>梳理华为应用市场联运协议</span></label><label class="flex items-center gap-2"><input type="checkbox" checked class="accent-[#6D28D9]"/><span class="line-through opacity-70">完成 Apple App Store 税务表单</span></label></div>`;
+        renderCanvas();
+        showRibbonNotice('⚡ 已将选中 Markdown 原地转换为 OneNote 原生待办与标题');
+      } else {
+        showRibbonNotice('当前选区已是原生排版');
+      }
+    }
+
+    function renderChat() {
+      const el = document.getElementById('chatStream');
+      el.innerHTML = chatList.map((m, idx) => {
+        if (m.role === 'user') {
+          return `<div class="flex justify-end"><div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-br-sm brand-gradient text-white shadow-sm leading-relaxed">${escapeHtml(m.text)}</div></div>`;
+        }
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl rounded-tl-sm p-3.5 shadow-sm space-y-2.5">
+            <div class="leading-relaxed">${m.text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</div>
+            ${m.code ? `<div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] font-mono flex items-center justify-between"><span>${escapeHtml(m.code)}</span><button onclick="showRibbonNotice('已复制密钥')" class="text-[#6D28D9] hover:underline cursor-pointer">复制</button></div>` : ''}
+            <div class="pt-2 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+              <button onclick="loadDemoPage(${m.sourcePage})" class="px-2 py-0.5 rounded-full soft-purple border text-[11px] cursor-pointer">📄 ${escapeHtml(m.sourceLabel)} ↗</button>
+              <button onclick="insertAiReplyToNote(${idx})" class="px-2.5 py-1 rounded-lg bg-[var(--sidebar)] hover:border-[#6D28D9] border border-[var(--border)] text-[11px] font-medium cursor-pointer" title="直接写入左侧 OneNote 页面">⬅ 插入到笔记</button>
+            </div>
+          </div>`;
+      }).join('');
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function insertAiReplyToNote(idx) {
+      const m = chatList[idx];
+      demoPages[curPageIdx].blocks.push({
+        html: `<div class="p-3 rounded-lg soft-purple border text-xs"><strong>🤖 AI 整理插入：</strong>${m.text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')} ${m.code ? `<code class="px-1.5 py-0.5 rounded bg-white/70 font-mono">${escapeHtml(m.code)}</code>` : ''}</div>`
+      });
+      renderCanvas();
+      showRibbonNotice('⬅ 已将 AI 回答直接以原生格式插入到左侧笔记末尾');
+    }
+
+    function runPageAi(task) {
+      switchDrawer('chat');
+      const p = demoPages[curPageIdx];
+      chatList.push({ role: 'user', text: `${task}：《${p.title}》` });
+      chatList.push({
+        role: 'ai',
+        text: `已针对当前正在查看的**《${p.title}》**完成「${task}」：\n1. 核心重点已提炼为结构化清单；\n2. 可直接点下方**「⬅ 插入到笔记」**一键写回左侧页面。`,
+        sourcePage: curPageIdx,
+        sourceLabel: p.title
+      });
+      renderChat();
+    }
+
+    function sendUserChat() {
+      const inp = document.getElementById('composerInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      chatList.push({ role: 'user', text: q });
+      chatList.push({
+        role: 'ai',
+        text: `已从 91 篇本地笔记中检索到关于**「${q}」**的关联记录，支持一键跳转原文或直接插入当前笔记。`,
+        sourcePage: curPageIdx,
+        sourceLabel: demoPages[curPageIdx].title
+      });
+      renderChat();
+    }
+
+    function switchDrawer(name) {
+      ['chat', 'history', 'kb', 'settings'].forEach(d => {
+        document.getElementById('drawer-' + d).classList.toggle('hidden', d !== name);
+        const btn = document.getElementById('navBtn-' + d);
+        btn.className = d === name
+          ? 'px-2 py-1.5 rounded-lg soft-purple border text-xs font-medium cursor-pointer'
+          : 'px-2 py-1.5 rounded-lg text-xs text-[var(--muted-foreground)] hover:bg-[var(--sidebar)] cursor-pointer';
+      });
+    }
+
+    function newChatSession() {
+      chatList.length = 0;
+      chatList.push({ role: 'ai', text: '已开启新对话。你可以直接提问，或点上方快捷芯片处理左侧正在看的笔记。', sourcePage: curPageIdx, sourceLabel: demoPages[curPageIdx].title });
+      switchDrawer('chat');
+      renderChat();
+    }
+
+    function flashSidebar() {
+      const s = document.getElementById('sidebarPane');
+      s.classList.remove('flash-insert'); void s.offsetWidth; s.classList.add('flash-insert');
+    }
+
+    function showRibbonNotice(msg) {
+      const el = document.getElementById('ribbonFeedback');
+      el.textContent = msg;
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 4000);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    renderCanvas();
+    renderChat();
+  </script>
+</body>
+</html>

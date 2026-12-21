@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteRAG 吸附侧边栏 + 双形态交互原型</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f7f7f9;
+      --content: #f0f0f4;
+      --card: #ffffff;
+      --sidebar: #f8f8fb;
+      --border: #e2e2ea;
+      --foreground: #26262b;
+      --muted-foreground: #6b6b78;
+    }
+    .noterag-purple { background-color: #7719AA; color: #ffffff; }
+    .noterag-purple:hover { background-color: #5E1387; }
+    .noterag-soft { background-color: rgba(119, 25, 170, 0.10); color: #7719AA; border-color: rgba(119, 25, 170, 0.28); }
+    .panel-transition { transition: all 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .page-flash { animation: flashRing 900ms ease-out; }
+    @keyframes flashRing {
+      0% { box-shadow: 0 0 0 3px rgba(119, 25, 170, 0.75); }
+      100% { box-shadow: 0 0 0 0 rgba(119, 25, 170, 0); }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 min-h-screen flex flex-col gap-3">
+  <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg noterag-purple font-bold text-xs">N</span>
+      <div>
+        <div class="text-sm font-semibold">NoteRAG 形态原型：智能吸附侧边栏 + 按需展开双形态</div>
+        <div class="text-xs text-[var(--muted-foreground)]">体验「边看 OneNote 边问 AI」「点来源联动翻页」「切写作台自动展开」</div>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="text-[var(--muted-foreground)]">当前形态：</span>
+      <button id="btnModeDocked" onclick="setMode('docked')" class="px-3 py-1.5 rounded-lg border font-medium transition cursor-pointer">贴边侧边栏（推荐默认）</button>
+      <button id="btnModeExpanded" onclick="setMode('expanded')" class="px-3 py-1.5 rounded-lg border font-medium transition cursor-pointer">展开宽窗口（写作台）</button>
+      <button id="btnModeFloating" onclick="setMode('floating')" class="px-3 py-1.5 rounded-lg border font-medium transition cursor-pointer">旧版独立弹窗对比</button>
+    </div>
+  </header>
+
+  <main id="desktopStage" class="relative flex-1 min-h-[600px] bg-[var(--content)] border border-[var(--border)] rounded-2xl p-3 flex items-stretch gap-0 overflow-hidden">
+    <section id="onenoteWindow" class="panel-transition flex-1 min-w-0 bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col overflow-hidden shadow-sm">
+      <div class="bg-[#7719AA] text-white px-3.5 py-2 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-3">
+          <span class="font-semibold tracking-wide">OneNote 桌面版</span>
+          <span class="opacity-75">|</span>
+          <span class="opacity-85">开始</span><span class="opacity-85">插入</span><span class="opacity-85">视图</span>
+          <span class="bg-white/20 px-2 py-0.5 rounded font-medium">NoteRAG 选项卡</span>
+        </div>
+        <span id="dockIndicator" class="px-2 py-0.5 rounded bg-white/15">右侧已吸附 NoteRAG</span>
+      </div>
+      <div class="bg-[var(--sidebar)] border-b border-[var(--border)] px-3.5 py-2 flex items-center gap-2 text-xs">
+        <button onclick="toggleSidebarVisible()" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[#7719AA] flex items-center gap-1.5 cursor-pointer">💬 打开/收起侧边栏</button>
+        <button onclick="simulateQuickSync()" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[#7719AA] flex items-center gap-1.5 cursor-pointer">🔄 实时同步</button>
+        <button onclick="openTab('tools')" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[#7719AA] flex items-center gap-1.5 cursor-pointer">✍️ Markdown 写作台</button>
+        <button onclick="analyzeCurrentNote()" class="px-2.5 py-1.5 rounded-lg noterag-soft border flex items-center gap-1.5 font-medium cursor-pointer">✨ 分析当前页</button>
+        <span id="ribbonToast" class="ml-auto text-[var(--muted-foreground)]"></span>
+      </div>
+      <div class="flex-1 flex min-h-0">
+        <aside class="w-44 border-r border-[var(--border)] bg-[var(--sidebar)] p-2.5 flex flex-col gap-1.5 text-xs overflow-y-auto">
+          <div class="font-semibold text-[var(--muted-foreground)] px-2 py-1">工作文档 / 项目研发</div>
+          <div id="pageList" class="flex flex-col gap-1"></div>
+        </aside>
+        <article id="onenoteCanvas" class="flex-1 p-6 overflow-y-auto bg-[var(--card)]">
+          <div class="flex items-center justify-between border-b border-[var(--border)] pb-2 mb-4">
+            <h1 id="noteTitle" class="text-xl font-bold"></h1>
+            <span id="noteMeta" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="noteBody" class="space-y-3 text-sm leading-relaxed"></div>
+        </article>
+      </div>
+    </section>
+
+    <div id="dockSeam" class="panel-transition w-1.5 flex items-center justify-center"><div class="w-1 h-16 rounded-full bg-[#7719AA]/35"></div></div>
+
+    <aside id="noteragPanel" class="panel-transition w-[390px] bg-[var(--card)] border-2 border-[#7719AA]/45 rounded-xl flex flex-col overflow-hidden shadow-lg z-20">
+      <div class="bg-[var(--sidebar)] border-b border-[var(--border)] px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md noterag-purple font-bold text-xs">N</span>
+          <span class="font-semibold text-xs">NoteRAG</span>
+          <span id="badgeMode" class="text-xs px-1.5 py-0.5 rounded noterag-soft border">已吸附</span>
+        </div>
+        <nav class="flex items-center gap-1 text-xs">
+          <button id="tab-chat" onclick="openTab('chat')" class="px-2 py-1 rounded-md font-medium cursor-pointer">对话</button>
+          <button id="tab-tools" onclick="openTab('tools')" class="px-2 py-1 rounded-md font-medium cursor-pointer">写作</button>
+          <button id="tab-kb" onclick="openTab('kb')" class="px-2 py-1 rounded-md font-medium cursor-pointer">知识库</button>
+          <button id="tab-settings" onclick="openTab('settings')" class="px-2 py-1 rounded-md font-medium cursor-pointer">设置</button>
+        </nav>
+        <div class="flex items-center gap-1">
+          <button id="btnExpandToggle" onclick="toggleExpand()" title="展开/收起宽度" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs hover:border-[#7719AA] cursor-pointer">⤢</button>
+          <button onclick="setMode(currentMode === 'floating' ? 'docked' : 'floating')" title="吸附/自由窗口" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs hover:border-[#7719AA] cursor-pointer">📌</button>
+        </div>
+      </div>
+
+      <div id="view-chat" class="flex-1 flex flex-col min-h-0">
+        <div class="px-3 py-2 border-b border-[var(--border)] flex items-center justify-between gap-2 text-xs bg-[var(--card)]">
+          <select id="scopeSelect" class="bg-[var(--sidebar)] border border-[var(--border)] rounded-md px-2 py-1 text-xs">
+            <option>范围：全部笔记</option><option>工作文档</option><option>项目研发</option>
+          </select>
+          <button onclick="analyzeCurrentNote()" class="px-2.5 py-1 rounded-md noterag-soft border font-medium cursor-pointer">✨ 分析当前页</button>
+        </div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-3 space-y-3 text-xs"></div>
+        <div class="p-2.5 border-t border-[var(--border)] bg-[var(--card)] flex gap-2">
+          <input id="chatInput" type="text" placeholder="基于右侧笔记提问，回车发送…" onkeydown="if(event.key==='Enter') sendChat()" class="flex-1 bg-[var(--sidebar)] border border-[var(--border)] rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-[#7719AA]" />
+          <button onclick="sendChat()" class="px-3.5 py-2 rounded-lg noterag-purple text-xs font-medium cursor-pointer">发送</button>
+        </div>
+      </div>
+
+      <div id="view-tools" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs bg-[var(--card)]">
+          <div class="flex items-center gap-2"><span class="font-semibold">Markdown 工作台</span><span class="text-[var(--muted-foreground)]">草稿已自动保存</span></div>
+          <div class="flex items-center gap-2">
+            <select class="bg-[var(--sidebar)] border border-[var(--border)] rounded-md px-2 py-1 text-xs"><option>目标分区：工作文档 / 项目研发</option></select>
+            <button onclick="saveMarkdownToDemoOneNote()" class="px-3 py-1 rounded-md noterag-purple font-medium cursor-pointer">保存到 OneNote</button>
+          </div>
+        </div>
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-2 min-h-0 divide-x divide-[var(--border)]">
+          <textarea id="mdEditor" oninput="renderMdPreview()" class="p-3 bg-[var(--card)] text-xs font-mono leading-relaxed resize-none focus:outline-none"># 下周版本发布计划
+
+## 核心目标
+- [x] 内置 BGE-Base-zh-v1.5 离线模型
+- [x] OneNote 实时直读与 PageId 精准跳转
+- [ ] 吸附侧边栏 + 宽窗口双形态
+
+## 风险提示
+> 若原 OneNote 页面已被手工修改，保存时自动生成冲突副本，绝不覆盖原文。</textarea>
+          <div id="mdPreview" class="p-3 bg-[var(--sidebar)] text-xs leading-relaxed overflow-y-auto space-y-2"></div>
+        </div>
+      </div>
+
+      <div id="view-kb" class="hidden flex-1 p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="flex items-center justify-between">
+          <div class="font-semibold text-sm">本地知识库状态</div>
+          <button onclick="simulateQuickSync()" class="px-3 py-1.5 rounded-lg noterag-purple font-medium cursor-pointer">一键实时索引</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">已可检索</div><div class="text-lg font-bold mt-0.5">4 篇</div></div>
+          <div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">向量模型</div><div class="text-sm font-semibold mt-1 text-[#7719AA]">BGE-Base 离线</div></div>
+          <div class="p-2.5 rounded-lg bg-[var(--sidebar)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">取数方式</div><div class="text-sm font-semibold mt-1">实时直读</div></div>
+        </div>
+      </div>
+
+      <div id="view-settings" class="hidden flex-1 p-4 space-y-3 overflow-y-auto text-xs">
+        <div class="font-semibold text-sm">形态与模型设置</div>
+        <div class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--border)] space-y-2">
+          <label class="flex items-center justify-between"><span>启动时自动吸附到 OneNote 右侧</span><input type="checkbox" checked class="accent-[#7719AA]" /></label>
+          <label class="flex items-center justify-between"><span>切到「写作工作台」时自动展开为宽窗口</span><input id="chkAutoExpand" type="checkbox" checked class="accent-[#7719AA]" /></label>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const notes = [
+      { id: 'p1', title: 'Q4 产品路线图评审', updated: '今天 16:20 · 已实时索引', body: ['1. 核心方向：升级为「OneNote 右侧原生感 AI 侧边栏 + Markdown 工作台」。', '2. 向量模型：内置 BGE-Base-zh-v1.5（约 105 MB），开箱离线可用。', '3. 待办：本周确认侧边栏双形态原型，下周开发贴边联动。'] },
+      { id: 'p2', title: 'Docker 部署踩坑记录', updated: '昨天 21:10 · 已实时索引', body: ['• 坑 1：容器绑定 127.0.0.1 导致局域网不通，需改为 0.0.0.0。', '• 坑 2：Windows 挂载卷含中文路径时 SQLite WAL 锁残留，建议用纯英文路径。'] },
+      { id: 'p3', title: '客户 A 与 客户 B 付款条款', updated: '3 天前 · 已实时索引', body: ['• 客户 A：预付 30%，UAT 后 50%，质保尾款 20%，账期 30 天。', '• 客户 B：按季度里程碑结算（25% × 4），账期 45 天。'] }
+    ];
+    let activeNoteId = 'p1', currentTab = 'chat', currentMode = 'docked', sidebarVisible = true;
+    const initialMessages = [
+      { role: 'user', text: '我之前记过的 Docker 部署坑有哪些？' },
+      { role: 'ai', text: '根据你的笔记《Docker 部署踩坑记录》，主要记录了两点：\n1. 容器绑定 127.0.0.1 导致局域网不通，需改为 0.0.0.0；\n2. Windows 挂载含中文路径时 SQLite WAL 锁可能残留。', sources: [{ id: 'p2', label: 'Docker 部署踩坑记录' }] }
+    ];
+    function renderPages() {
+      document.getElementById('pageList').innerHTML = notes.map(n => `<button onclick="selectNote('${n.id}')" class="text-left px-2.5 py-2 rounded-lg transition cursor-pointer ${n.id === activeNoteId ? 'noterag-soft border font-semibold' : 'hover:bg-[var(--card)] border border-transparent'}">${n.title}</button>`).join('');
+      const cur = notes.find(n => n.id === activeNoteId) || notes[0];
+      document.getElementById('noteTitle').textContent = cur.title;
+      document.getElementById('noteMeta').textContent = cur.updated;
+      document.getElementById('noteBody').innerHTML = cur.body.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+    }
+    function selectNote(id, flash = false) {
+      activeNoteId = id; renderPages();
+      if (flash) {
+        const c = document.getElementById('onenoteCanvas'); c.classList.remove('page-flash'); void c.offsetWidth; c.classList.add('page-flash');
+        showRibbonToast('已通过 PageId 精准跳转到《' + notes.find(n => n.id === id).title + '》');
+      }
+    }
+    function renderChat() {
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = initialMessages.map(m => m.role === 'user'
+        ? `<div class="flex justify-end"><div class="max-w-[85%] px-3 py-2 rounded-xl noterag-soft border">${escapeHtml(m.text)}</div></div>`
+        : `<div class="flex justify-start"><div class="max-w-[92%] px-3 py-2.5 rounded-xl bg-[var(--sidebar)] border border-[var(--border)] space-y-2"><div class="whitespace-pre-line leading-relaxed">${escapeHtml(m.text)}</div>${m.sources ? `<div class="pt-1 border-t border-[var(--border)] flex flex-wrap gap-1.5 items-center"><span class="text-[var(--muted-foreground)]">来源：</span>${m.sources.map(s => `<button onclick="selectNote('${s.id}', true)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full noterag-soft border cursor-pointer">📄 ${escapeHtml(s.label)} ↗</button>`).join('')}</div>` : ''}</div></div>`
+      ).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+    function sendChat() {
+      const inp = document.getElementById('chatInput'), q = inp.value.trim(); if (!q) return; inp.value = '';
+      initialMessages.push({ role: 'user', text: q });
+      const hit = q.includes('付款') || q.includes('客户') ? notes[2] : (q.includes('Docker') ? notes[1] : notes[0]);
+      initialMessages.push({ role: 'ai', text: `已检索到与「${q}」最相关的笔记《${hit.title}》：\n${hit.body.join('\n')}`, sources: [{ id: hit.id, label: hit.title }] });
+      renderChat();
+    }
+    function analyzeCurrentNote() {
+      openTab('chat'); const cur = notes.find(n => n.id === activeNoteId);
+      initialMessages.push({ role: 'user', text: `✨ 分析当前 OneNote 页面：《${cur.title}》` });
+      initialMessages.push({ role: 'ai', text: `已实时读取当前打开的《${cur.title}》，核心要点：\n• 共 ${cur.body.length} 段关键记录；\n• 首要关注：${cur.body[0]}`, sources: [{ id: cur.id, label: cur.title }] });
+      renderChat();
+    }
+    function openTab(tab) {
+      currentTab = tab;
+      ['chat', 'tools', 'kb', 'settings'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).className = t === tab ? 'px-2 py-1 rounded-md font-medium noterag-purple cursor-pointer' : 'px-2 py-1 rounded-md font-medium text-[var(--muted-foreground)] cursor-pointer';
+      });
+      const autoExpand = document.getElementById('chkAutoExpand').checked;
+      if (tab === 'tools' && autoExpand && currentMode === 'docked') setMode('expanded');
+      else if (tab === 'chat' && autoExpand && currentMode === 'expanded') setMode('docked');
+      if (tab === 'tools') renderMdPreview();
+    }
+    function setMode(mode) {
+      currentMode = mode;
+      const panel = document.getElementById('noteragPanel'), seam = document.getElementById('dockSeam'), badge = document.getElementById('badgeMode'), ind = document.getElementById('dockIndicator'), btnToggle = document.getElementById('btnExpandToggle');
+      panel.classList.remove('absolute', 'left-1/2', 'top-1/2', '-translate-x-1/2', '-translate-y-1/2', 'h-[500px]', 'w-[760px]', 'w-[390px]', 'w-[680px]', 'shadow-2xl');
+      seam.classList.remove('hidden');
+      if (mode === 'docked') { panel.classList.add('w-[390px]'); badge.textContent = '已吸附右侧'; ind.textContent = '右侧已吸附 NoteRAG（并排不遮挡）'; btnToggle.textContent = '⤢'; }
+      else if (mode === 'expanded') { panel.classList.add('w-[680px]'); badge.textContent = '已展开宽屏'; ind.textContent = 'NoteRAG 已临时展开（点收起回归侧边栏）'; btnToggle.textContent = '⤡'; }
+      else { seam.classList.add('hidden'); panel.classList.add('absolute', 'left-1/2', 'top-1/2', '-translate-x-1/2', '-translate-y-1/2', 'w-[760px]', 'h-[500px]', 'shadow-2xl'); badge.textContent = '独立浮动弹窗'; ind.textContent = '旧版形态：弹窗遮挡了 OneNote 笔记'; btnToggle.textContent = '⤡'; }
+      ['Docked', 'Expanded', 'Floating'].forEach(k => { document.getElementById('btnMode' + k).className = k.toLowerCase() === mode ? 'px-3 py-1.5 rounded-lg border font-medium noterag-purple border-transparent cursor-pointer' : 'px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--sidebar)] font-medium cursor-pointer'; });
+    }
+    function toggleExpand() { setMode(currentMode === 'expanded' ? 'docked' : 'expanded'); }
+    function toggleSidebarVisible() { sidebarVisible = !sidebarVisible; document.getElementById('noteragPanel').classList.toggle('hidden', !sidebarVisible); document.getElementById('dockSeam').classList.toggle('hidden', !sidebarVisible || currentMode === 'floating'); }
+    function simulateQuickSync() { showRibbonToast('已从 OneNote 实时同步 3 篇笔记（0.4 秒），内置 BGE 模型索引完成'); }
+    function renderMdPreview() {
+      const raw = document.getElementById('mdEditor').value;
+      document.getElementById('mdPreview').innerHTML = raw.split('\n').map(line => {
+        if (line.startsWith('# ')) return `<h2 class="text-base font-bold text-[#7719AA] border-b border-[var(--border)] pb-1">${escapeHtml(line.slice(2))}</h2>`;
+        if (line.startsWith('## ')) return `<h3 class="text-sm font-semibold mt-2">${escapeHtml(line.slice(3))}</h3>`;
+        if (line.startsWith('> ')) return `<blockquote class="border-l-2 border-[#7719AA] pl-2.5 text-[var(--muted-foreground)] italic">${escapeHtml(line.slice(2))}</blockquote>`;
+        if (line.startsWith('- [x] ')) return `<div>☑ ${escapeHtml(line.slice(6))}</div>`;
+        if (line.startsWith('- [ ] ')) return `<div>☐ ${escapeHtml(line.slice(6))}</div>`;
+        if (line.startsWith('- ')) return `<div>• ${escapeHtml(line.slice(2))}</div>`;
+        return line.trim() ? `<p>${escapeHtml(line)}</p>` : '';
+      }).join('');
+    }
+    function saveMarkdownToDemoOneNote() {
+      const raw = document.getElementById('mdEditor').value, titleLine = raw.split('\n').find(l => l.startsWith('# ')) || '# 新建 Markdown 笔记', title = titleLine.replace(/^#\s+/, '').trim(), bodyLines = raw.split('\n').filter(l => l.trim() && !l.startsWith('# '));
+      const existing = notes.find(n => n.title === title);
+      if (existing) { existing.body = bodyLines; existing.updated = '刚刚更新 · Markdown 同步'; selectNote(existing.id, true); }
+      else { const newId = 'p' + (notes.length + 1); notes.unshift({ id: newId, title, updated: '刚刚新建 · Markdown 同步', body: bodyLines }); selectNote(newId, true); }
+      showRibbonToast(`已保存《${title}》到左侧 OneNote 分区`);
+    }
+    function showRibbonToast(msg) { const el = document.getElementById('ribbonToast'); el.textContent = msg; setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 4000); }
+    function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    renderPages(); renderChat(); renderMdPreview(); openTab('chat'); setMode('docked');
+  </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+classDiagram
+    class MainForm {
+        -AppSettings _settings
+        -EngineManager _engine
+        -WeknoraClient _client
+        -IngestService _ingest
+        -Toast _toast
+        -StatusPill _enginePill
+        -NavItem[] _navItems
+        -PageBase[] _pages
+        +MainForm(string initialPage)
+        +NavTo(string page) void
+        +StartIndex() void
+        +ShowToast(string msg) void
+        -OnEngineTick() void
+        -OnFormClosing() void
+    }
+    class PageBase {
+        #AppContext _ctx
+        +OnEnter() void
+        +RunOnUi(Action a) void
+    }
+    class ChatPage
+    class KnowledgePage
+    class SettingsPage
+    class AboutPage
+    class Theme {
+        +Color Primary
+        +Color PrimaryHover
+        +Color PrimarySoft
+        +Color Bg
+        +Color Surface
+        +Color Line
+        +Color Text
+        +Color Text2
+        +Color Text3
+        +Color Ok
+        +Color Danger
+        +Font FontBody
+        +int Radius
+    }
+    class RoundedButton
+    class CardPanel
+    class StatusPill
+    class ProgressBar
+    class NavItem
+    class ChatBubble
+    class SourceChip
+    class Toast
+    class CollapsiblePanel
+    class WeknoraClient {
+        -string _baseUrl
+        -string _token
+        +Login() void
+        +EnsureKnowledgeBase(name, emb) string
+        +CreateSession(title) string
+        +ChatStream(sessionId, query, kbId, onFrame, cancel) ChatAnswer
+        +TestConnection(baseUrl, key, model) TestResult
+        +ListKnowledge(kbId) List~KbDocument~
+    }
+    class SseChatClient {
+        +ReadFrames(Stream, FrameHandler, cancel) void
+        -ParseFrame(string dataLine) ChatFrame
+    }
+    class IngestService {
+        +IngestDirectory(dir, kbId, onProgress, cancel) IngestResult
+    }
+    class EngineManager {
+        +IsAlreadyUp() bool
+        +Start() void
+        +WaitHealthy(sec) bool
+        +Stop() void
+        +ActualPort() int
+    }
+    class SettingsStore {
+        +Load() AppSettings
+        +Save(AppSettings) void
+    }
+    class AppSettings {
+        +string EngineBaseUrl
+        +string EngineExePath
+        +string LlmApiBase
+        +string LlmApiKey
+        +string ChatModel
+        +string EmbeddingModel
+        +string OneNoteDataDir
+        +string KnowledgeBaseName
+        +bool UseOllama
+        +string OllamaBaseUrl
+        +Normalize() void
+    }
+    class PathResolver {
+        +TryFixEnginePath(AppSettings) bool
+        +TryFixDataDir(AppSettings) bool
+        +MigrateOnce(AppSettings, StateStore) void
+        +DiscoverRoot() string
+    }
+    class StateStore {
+        +int MigrationVersion
+        +DateTime LastIndexTime
+        +Load() void
+        +Save() void
+    }
+    class KnowledgeStats {
+        +Compute(dir, kbId, client) KnowledgeStatsResult
+    }
+    class SourceResolver {
+        +Resolve(ChatReference, dataDir) SourceInfo
+    }
+    class SourceNavigator {
+        <<interface>>
+        +Navigate(SourceInfo) bool
+    }
+    class ChatAnswer {
+        +string Text
+        +List~ChatReference~ Sources
+        +bool HasError
+        +string ErrorMessage
+    }
+    class ChatReference {
+        +string Title
+        +string FileName
+        +string KnowledgeId
+        +string Content
+        +int ChunkIndex
+    }
+    class ChatFrame {
+        +string ResponseType
+        +string Content
+        +bool Done
+        +List~ChatReference~ KnowledgeReferences
+    }
+    class IngestProgress {
+        +int Done
+        +int Total
+        +string CurrentFile
+        +int Stage
+        +string StageText
+        +double Percent
+    }
+    class IngestResult {
+        +int Ok
+        +int Total
+        +List~IngestFailure~ Failures
+        +bool Cancelled
+        +double Seconds
+    }
+
+    MainForm --> Theme
+    MainForm *-- PageBase
+    MainForm *-- Toast
+    MainForm *-- StatusPill
+    MainForm *-- NavItem
+    MainForm --> EngineManager
+    MainForm --> WeknoraClient
+    MainForm --> IngestService
+    MainForm --> SettingsStore
+    MainForm --> PathResolver
+    MainForm --> SourceNavigator
+    PageBase <|-- ChatPage
+    PageBase <|-- KnowledgePage
+    PageBase <|-- SettingsPage
+    PageBase <|-- AboutPage
+    ChatPage --> ChatBubble
+    ChatBubble --> SourceChip
+    KnowledgePage --> ProgressBar
+    KnowledgePage --> KnowledgeStats
+    SettingsPage --> CollapsiblePanel
+    SettingsPage --> SettingsStore
+    WeknoraClient --> SseChatClient
+    WeknoraClient --> ChatAnswer
+    ChatAnswer --> ChatReference
+    SseChatClient --> ChatFrame
+    ChatFrame --> ChatReference
+    IngestService --> IngestProgress
+    IngestService --> IngestResult
+    SettingsStore --> AppSettings
+    PathResolver --> AppSettings
+    PathResolver --> StateStore
+    SourceResolver --> ChatReference
